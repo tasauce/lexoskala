@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <title>Λεξόσκαλα</title>
+  <meta name="claude:search" content="Ημερήσιο ελληνικό παιχνίδι λέξεων, τύπου word ladder. Ο παίκτης ξεκινά από μια λέξη τεσσάρων γραμμάτων και φτάνει σε μια άλλη αλλάζοντας ένα γράμμα τη φορά, με όσο λιγότερες αλλαγές γίνεται. Λευκή σκάλα σε μπλε φόντο, πληκτρολόγιο οθόνης, στατιστικά και βέλτιστη λύση στο τέλος. Μοιάζει με το Wordle.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Κάθε μέρα δύο λέξεις. Πήγαινε από τη μία στην άλλη αλλάζοντας ένα γράμμα τη φορά.">
+  <meta name="theme-color" content="#1556b8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231556b8'/%3E%3Cpath d='M12 8h8v6h5v6h5v12H2V20h5v-6h5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/panels.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Λεξόσκαλα</h1>
+    <nav>
+      <button type="button" class="icon-button" id="open-stats" aria-label="Στατιστικά">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7h4v7zM10 20V4h4v16zM16 20v-11h4v11z"/></svg>
+      </button>
+      <button type="button" class="icon-button" data-opens="#help-dialog" aria-label="Πώς παίζεται">?</button>
+    </nav>
+  </header>
+
+  <p id="loading" class="loading">Φορτώνει η σημερινή πίστα…</p>
+
+  <main id="play" class="play" hidden>
+    <section class="goal" aria-label="Λέξη-στόχος">
+      <p>Φτάσε στη λέξη</p>
+      <div id="target"></div>
+    </section>
+
+    <div id="climb" class="climb">
+      <div class="current" id="current" role="group" aria-label="Η λέξη σου"></div>
+      <ol id="stairs" class="stairs" aria-label="Προηγούμενες λέξεις, από την πιο πρόσφατη"></ol>
+      <div class="ground"></div>
+    </div>
+
+    <section class="controls" aria-label="Χειρισμός">
+      <div class="actions">
+        <button type="button" id="undo">Πίσω</button>
+        <p><strong id="moves"></strong><span id="hint"></span></p>
+        <button type="button" data-opens="#give-up-dialog">Παραίτηση</button>
+      </div>
+      <div id="keyboard" class="keyboard"></div>
+    </section>
+  </main>
+
+  <main id="result" class="result" hidden>
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p id="result-detail"></p>
+    <div class="paths">
+      <section>
+        <h3>Η διαδρομή σου</h3>
+        <p id="own-count"></p>
+        <ol id="own-path"></ol>
+      </section>
+      <section class="best">
+        <h3>Μια βέλτιστη</h3>
+        <p id="best-count"></p>
+        <ol id="best-path"></ol>
+      </section>
+    </div>
+    <div class="result-actions">
+      <button type="button" class="primary" id="share">Κοινοποίηση</button>
+      <button type="button" class="primary" id="play-next" hidden>Παίξε τη νέα πίστα</button>
+      <p id="next-in">Νέα πίστα σε <span id="countdown"></span></p>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title" tabindex="-1" autofocus>Πώς παίζεται</h2>
+    <p>Πήγαινε από την αρχική λέξη στον στόχο αλλάζοντας ένα γράμμα τη φορά. Κάθε ενδιάμεσο βήμα πρέπει να είναι υπαρκτή λέξη.</p>
+    <ol class="example" aria-label="Παράδειγμα: ΓΑΤΑ, ΓΑΛΑ, ΓΕΛΑ, ΣΕΛΑ">
+      <li>ΓΑΤΑ</li><li>ΓΑ<b>Λ</b>Α</li><li>Γ<b>Ε</b>ΛΑ</li><li><b>Σ</b>ΕΛΑ</li>
+    </ol>
+    <ul>
+      <li>Στόχος είναι οι λιγότερες αλλαγές.</li>
+      <li>Αν γυρίσεις πίσω, η αλλαγή παραμένει στο σκορ. Οι άκυρες λέξεις δεν χρεώνονται.</li>
+      <li>Τα φούξια γράμματα ταιριάζουν ήδη με τον στόχο. Μερικές φορές πρέπει να τα χαλάσεις για να προχωρήσεις.</li>
+      <li>Οι λέξεις γράφονται χωρίς τόνους και μπορεί να είναι σε οποιονδήποτε τύπο, π.χ. ΛΑΟΥ ή ΠΗΓΑ.</li>
+      <li>Κάθε μέρα έχει μία νέα πίστα, που παίζεται μία φορά.</li>
+    </ul>
+    <button type="button" class="primary" data-close>Παίζω</button>
+  </dialog>
+
+  <dialog id="give-up-dialog" aria-labelledby="give-up-title">
+    <h2 id="give-up-title">Να σταματήσουμε εδώ;</h2>
+    <p>Θα δεις τη βέλτιστη λύση και η σημερινή πίστα θα κλείσει.</p>
+    <div class="dialog-actions">
+      <button type="button" class="primary" data-close>Συνεχίζω</button>
+      <button type="button" class="plain" id="confirm-give-up">Παραίτηση</button>
+    </div>
+  </dialog>
+
+  <dialog id="stats-dialog" aria-labelledby="stats-title">
+    <h2 id="stats-title">Στατιστικά</h2>
+    <dl id="stat-figures" class="figures"></dl>
+    <h3>Αλλαγές πάνω από το ελάχιστο</h3>
+    <ul id="stat-bars" class="bars"></ul>
+    <button type="button" class="primary" data-close>Κλείσιμο</button>
+  </dialog>
+
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <h2 id="share-title">Αντέγραψε το αποτέλεσμα</h2>
+    <textarea id="share-text" rows="9" readonly aria-labelledby="share-title"></textarea>
+    <button type="button" class="primary" data-close>Κλείσιμο</button>
+  </dialog>
+
+  <script>
+    // Τα ES modules δεν φορτώνουν με διπλό κλικ στο αρχείο.
+    if (location.protocol === 'file:') {
+      document.getElementById('loading').textContent =
+        'Άνοιξε το παιχνίδι μέσα από έναν τοπικό server (δες README.md), όχι με διπλό κλικ στο αρχείο.';
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

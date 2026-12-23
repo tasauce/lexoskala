@@ -1,0 +1,10 @@
+{
+  "name": "lexoskala",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "puzzles": "node tools/generate-puzzles.mjs && node tools/verify-puzzles.mjs",
+    "test": "node --test tests/*.test.mjs && node tools/verify-puzzles.mjs"
+  }
+}

@@ -1,0 +1,116 @@
+/* Χρώματα, τυπογραφία και κοινά στοιχεία. Μέρα: ασβεστωμένη σκάλα στον ήλιο. Νύχτα: η ίδια σκάλα στο σκοτάδι. */
+
+/* Commissioner, του Κώστα Μπαρτσώκα (άδεια OFL). Τοπικά αρχεία, χωρίς κλήσεις σε τρίτους. */
+@font-face {
+  font-family: Commissioner;
+  src: url('../fonts/commissioner-greek.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0370-03FF;
+}
+@font-face {
+  font-family: Commissioner;
+  src: url('../fonts/commissioner-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+:root {
+  color-scheme: light dark;
+  --sky: light-dark(#1556b8, #0b1f47);
+  --on-sky: #ffffff;
+  --tread: light-dark(#ffffff, #dbe5f6);
+  --riser: light-dark(#dbe7f8, #b6c6e2);
+  --ink: #0a2550;
+  --bloom: #c9125f;
+  --on-bloom: #ffffff;
+  --keys: light-dark(#0a2550, #050f26);
+  --key: light-dark(#234a85, #1c3767);
+  --panel: light-dark(#ffffff, #132a55);
+  --on-panel: light-dark(#0a2550, #eaf1fd);
+  --bloom-on-panel: light-dark(#c9125f, #ff8fbd);
+  --quiet: light-dark(#e6eefa, #223d6e);
+}
+
+/* Προαιρετικά: επιβολή θέματος με <html data-theme="light|dark">. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sky);
+  color: var(--on-sky);
+  font: 1rem/1.5 Commissioner, 'Segoe UI', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+#result-title:focus, #help-title:focus { outline: none; }
+
+.top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  padding: 0.5rem 1rem;
+}
+.top h1 { font-size: 1.4rem; font-weight: 850; line-height: 1.1; }
+.top nav { display: flex; margin-left: auto; }
+
+.icon-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  background: none;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.icon-button svg { width: 1.5rem; fill: currentColor; }
+
+.primary {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  background: var(--bloom);
+  color: var(--on-bloom);
+  font-weight: 750;
+  border-radius: 0.4rem;
+}
+
+.loading { padding: 3rem 1.5rem; text-align: center; }
+
+.word { display: inline-flex; }
+.letter { display: inline-grid; place-items: center; }
+
+@media (hover: hover) {
+  .icon-button:hover { background: rgb(255 255 255 / 0.15); }
+  .primary:hover { filter: brightness(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
